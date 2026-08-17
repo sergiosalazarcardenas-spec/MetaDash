@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#091a2b" />
+    <title>MetaDash · Centro de tableros</title>
+    <style>
+      :root {
+        --ink: #e9f3ff;
+        --muted: #a9c0d9;
+        --line: rgba(177, 211, 243, 0.2);
+        --surface: rgba(13, 42, 68, 0.82);
+        --surface-strong: #0c2a45;
+        --accent: #51d0bd;
+        --accent-2: #74b6ff;
+        --shadow: 0 22px 54px rgba(0, 12, 27, 0.35);
+      }
+
+      * { box-sizing: border-box; }
+
+      html { scroll-behavior: smooth; }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at 12% -7%, rgba(48, 129, 183, 0.35), transparent 31rem),
+          radial-gradient(circle at 92% 3%, rgba(43, 174, 147, 0.22), transparent 27rem),
+          #061526;
+      }
+
+      .page {
+        width: min(1800px, calc(100% - 48px));
+        margin: 0 auto;
+        padding: 32px 0 52px;
+      }
+
+      header {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 4px 2px 30px;
+      }
+
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 8px;
+        color: var(--accent);
+        font-size: 0.77rem;
+        font-weight: 750;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow::before {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: currentColor;
+        box-shadow: 0 0 0 5px rgba(81, 208, 189, 0.13);
+        content: "";
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 4vw, 3.25rem);
+        letter-spacing: -0.055em;
+        line-height: 1;
+      }
+
+      .intro {
+        max-width: 50rem;
+        margin: 13px 0 0;
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.5;
+      }
+
+      .summary {
+        flex: 0 0 auto;
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: 8px 14px;
+        min-width: 158px;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(8, 32, 53, 0.58);
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+
+      .summary strong {
+        color: var(--ink);
+        font-size: 1.55rem;
+        line-height: 1;
+      }
+
+      .summary span { align-self: center; }
+
+      .notice {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 22px;
+        padding: 12px 15px;
+        border: 1px solid rgba(116, 182, 255, 0.24);
+        border-radius: 12px;
+        background: rgba(48, 102, 153, 0.13);
+        color: #d4e7ff;
+        font-size: 0.9rem;
+      }
+
+      .notice svg { flex: 0 0 auto; color: var(--accent-2); }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+      }
+
+      .dashboard {
+        overflow: hidden;
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .dashboard-head {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-height: 77px;
+        padding: 14px 16px;
+      }
+
+      .badge {
+        display: grid;
+        flex: 0 0 auto;
+        width: 39px;
+        height: 39px;
+        place-items: center;
+        border-radius: 11px;
+        background: var(--badge, #24597c);
+        color: white;
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+
+      .dashboard-title { min-width: 0; }
+
+      h2 {
+        overflow: hidden;
+        margin: 0;
+        font-size: 1.03rem;
+        letter-spacing: -0.025em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .dashboard-title p {
+        overflow: hidden;
+        margin: 3px 0 0;
+        color: var(--muted);
+        font-size: 0.79rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .open {
+        flex: 0 0 auto;
+        margin-left: auto;
+        padding: 8px 10px;
+        border: 1px solid rgba(81, 208, 189, 0.4);
+        border-radius: 9px;
+        color: #d9fff7;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background 160ms ease, transform 160ms ease;
+      }
+
+      .open:hover, .open:focus-visible {
+        outline: none;
+        background: rgba(81, 208, 189, 0.18);
+        transform: translateY(-1px);
+      }
+
+      .frame-wrap {
+        position: relative;
+        height: clamp(350px, 37vw, 575px);
+        border-top: 1px solid var(--line);
+        background: #fff;
+      }
+
+      iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #fff;
+      }
+
+      .frame-label {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        padding: 6px 8px;
+        border: 1px solid rgba(255, 255, 255, 0.32);
+        border-radius: 7px;
+        background: rgba(3, 18, 31, 0.7);
+        color: #e7f4ff;
+        font-size: 0.69rem;
+        pointer-events: none;
+      }
+
+      .frame-label::before {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #51d0bd;
+        box-shadow: 0 0 8px #51d0bd;
+        content: "";
+      }
+
+      .footer {
+        margin: 25px 2px 0;
+        color: #91acc6;
+        font-size: 0.78rem;
+        line-height: 1.45;
+      }
+
+      @media (max-width: 880px) {
+        .page { width: min(100% - 28px, 1800px); padding-top: 22px; }
+        header { align-items: start; flex-direction: column; padding-bottom: 22px; }
+        .grid { grid-template-columns: 1fr; }
+        .frame-wrap { height: min(67vw, 540px); min-height: 360px; }
+      }
+
+      @media (max-width: 450px) {
+        .dashboard-head { gap: 10px; padding: 12px; }
+        .badge { width: 34px; height: 34px; border-radius: 9px; }
+        .open { padding: 7px; font-size: 0.72rem; }
+        .frame-wrap { min-height: 330px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <div>
+          <p class="eyebrow">Centro de control</p>
+          <h1>MetaDash</h1>
+          <p class="intro">Una única hoja para consultar los tableros desarrollados. Cada vista previa es interactiva y conserva los filtros propios de su dashboard.</p>
+        </div>
+        <div class="summary" aria-label="Resumen de dashboards">
+          <strong>4</strong><span>dashboards<br />disponibles</span>
+        </div>
+      </header>
+
+      <p class="notice">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v4m0 4h.01M10.3 3.86 2.82 17a2 2 0 0 0 1.74 3h14.88a2 2 0 0 0 1.74-3L13.7 3.86a2 2 0 0 0-3.48 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+        Las vistas se cargan desde las páginas públicas originales. El botón <strong>Abrir</strong> permite trabajar en el tablero a pantalla completa.
+      </p>
+
+      <section class="grid" aria-label="Dashboards disponibles">
+        <article class="dashboard">
+          <div class="dashboard-head">
+            <div class="badge" style="--badge: #176f85">SIC</div>
+            <div class="dashboard-title">
+              <h2>Dashboard SIC Rayen</h2>
+              <p>Seguimiento de interconsultas</p>
+            </div>
+            <a class="open" href="https://sergiosalazarcardenas-spec.github.io/Interconsultas/" target="_blank" rel="noopener">Abrir ↗</a>
+          </div>
+          <div class="frame-wrap">
+            <iframe title="Dashboard SIC Rayen" src="https://sergiosalazarcardenas-spec.github.io/Interconsultas/" loading="lazy"></iframe>
+            <p class="frame-label">Vista interactiva</p>
+          </div>
+        </article>
+
+        <article class="dashboard">
+          <div class="dashboard-head">
+            <div class="badge" style="--badge: #8b5c22">REM</div>
+            <div class="dashboard-title">
+              <h2>Control de registros REM</h2>
+              <p>Actividades contabilizadas y pendientes</p>
+            </div>
+            <a class="open" href="https://sergiosalazarcardenas-spec.github.io/Actividadsinregistrorem/" target="_blank" rel="noopener">Abrir ↗</a>
+          </div>
+          <div class="frame-wrap">
+            <iframe title="Control de registros REM" src="https://sergiosalazarcardenas-spec.github.io/Actividadsinregistrorem/" loading="lazy"></iframe>
+            <p class="frame-label">Vista interactiva</p>
+          </div>
+        </article>
+
+        <article class="dashboard">
+          <div class="dashboard-head">
+            <div class="badge" style="--badge: #594795">CUP</div>
+            <div class="dashboard-title">
+              <h2>Control de cupos disponibles</h2>
+              <p>Agenda disponible y citada · agosto 2026</p>
+            </div>
+            <a class="open" href="https://sergiosalazarcardenas-spec.github.io/dashboard-cupos/" target="_blank" rel="noopener">Abrir ↗</a>
+          </div>
+          <div class="frame-wrap">
+            <iframe title="Control de cupos disponibles" src="https://sergiosalazarcardenas-spec.github.io/dashboard-cupos/" loading="lazy"></iframe>
+            <p class="frame-label">Vista interactiva</p>
+          </div>
+        </article>
+
+        <article class="dashboard">
+          <div class="dashboard-head">
+            <div class="badge" style="--badge: #ad496b">FORM</div>
+            <div class="dashboard-title">
+              <h2>Monitor de formularios clínicos</h2>
+              <p>Estado y seguimiento de formularios</p>
+            </div>
+            <a class="open" href="https://sergiosalazarcardenas-spec.github.io/monitor-formularios-clinicos/" target="_blank" rel="noopener">Abrir ↗</a>
+          </div>
+          <div class="frame-wrap">
+            <iframe title="Monitor de formularios clínicos" src="https://sergiosalazarcardenas-spec.github.io/monitor-formularios-clinicos/" loading="lazy"></iframe>
+            <p class="frame-label">Vista interactiva</p>
+          </div>
+        </article>
+      </section>
+
+      <p class="footer">MetaDash es una portada web: no consolida ni replica las bases de datos de los tableros. Cada dashboard mantiene su fuente y configuración original.</p>
+    </main>
+  </body>
+</html>
+
